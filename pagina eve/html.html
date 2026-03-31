@@ -1,0 +1,1691 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECNOWEB GEMINIS - Catálogo Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lila-deep: #1a0030;
+  --lila-mid: #3d0070;
+  --lila-bright: #8b00ff;
+  --lila-light: #bf7fff;
+  --lila-pale: #e8ccff;
+  --accent-cyan: #00f0ff;
+  --accent-pink: #ff00c8;
+  --glass: rgba(139,0,255,0.08);
+  --glass-border: rgba(191,127,255,0.25);
+  --glass-strong: rgba(140, 0, 255, 0.441);
+  --text-main: #f0e0ff;
+  --text-dim: rgba(240,224,255,0.6);
+  --whatsapp: #25D366;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--lila-deep);
+  color: var(--text-main);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── STARS CANVAS ── */
+#starsCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── DRONE CENTER ── */
+.drone-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  pointer-events: none;
+  width: 120px;
+  height: 120px;
+}
+
+.drone-body {
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(ellipse at 30% 30%, #00f0ff, #8b00ff);
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 30px rgba(139, 0, 255, 0.8), inset 0 0 20px rgba(0, 240, 255, 0.4);
+  margin: 30px auto;
+  animation: dronePulse 2s ease-in-out infinite;
+}
+
+@keyframes dronePulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(139, 0, 255, 0.8), inset 0 0 20px rgba(0, 240, 255, 0.4); }
+  50% { box-shadow: 0 0 50px rgba(0, 240, 255, 1), inset 0 0 20px rgba(0, 240, 255, 0.6); }
+}
+
+.drone-arm {
+  position: absolute;
+  background: linear-gradient(90deg, #bf7fff, #00f0ff);
+  top: 25px;
+  left: -40px;
+  width: 100px;
+  height: 10px;
+  border-radius: 5px;
+  box-shadow: 0 0 15px rgba(139, 0, 255, 0.6);
+}
+
+.drone-arm:nth-child(2) {
+  top: auto;
+  bottom: 25px;
+  left: -40px;
+}
+
+.drone-arm:nth-child(3) {
+  top: 25px;
+  right: -40px;
+  left: auto;
+}
+
+.drone-arm:nth-child(4) {
+  top: auto;
+  bottom: 25px;
+  right: -40px;
+  left: auto;
+}
+
+.rotor {
+  width: 35px;
+  height: 35px;
+  border: 2px solid #00f0ff;
+  border-radius: 50%;
+  position: absolute;
+  top: -12px;
+}
+
+.rotor::before,
+.rotor::after {
+  content: '';
+  position: absolute;
+  background: #00f0ff;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.rotor::before {
+  width: 4px;
+  height: 20px;
+  animation: rotorSpin 1s linear infinite;
+}
+
+.rotor::after {
+  width: 20px;
+  height: 4px;
+  animation: rotorSpin 1s linear infinite;
+}
+
+@keyframes rotorSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.rotor-left {
+  left: -25px;
+}
+
+.rotor-right {
+  right: -25px;
+}
+
+/* ── PARTICLE BG ── */
+.particles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--lila-light);
+  border-radius: 50%;
+  animation: floatParticle linear infinite;
+  opacity: 0;
+}
+@keyframes floatParticle {
+  0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-10px) translateX(40px); opacity: 0; }
+}
+
+/* ── SIDE MENU ── */
+#menuToggle {
+  position: fixed;
+  top: 20px; left: 20px;
+  z-index: 1000;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  color: var(--lila-light);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  transition: all 0.3s;
+  box-shadow: 0 0 20px rgba(139,0,255,0.4);
+}
+#menuToggle:hover {
+  background: rgba(139,0,255,0.4);
+  box-shadow: 0 0 35px rgba(139,0,255,0.7), 0 0 10px var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+#sideMenu {
+  position: fixed;
+  top: 0; left: -300px;
+  width: 280px;
+  height: 100vh;
+  background: rgba(15,0,35,0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--glass-border);
+  z-index: 999;
+  transition: left 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  overflow-y: auto;
+  padding-bottom: 40px;
+}
+#sideMenu.open { left: 0; }
+
+.menu-logo {
+  padding: 30px 20px 15px;
+  text-align: center;
+  border-bottom: 1px solid var(--glass-border);
+}
+.menu-logo .logo-icon {
+  font-size: 48px;
+  display: block;
+  animation: rotateGlow 4s linear infinite;
+}
+@keyframes rotateGlow {
+  0%   { text-shadow: 0 0 20px var(--lila-bright), 0 0 40px var(--accent-pink); }
+  50%  { text-shadow: 0 0 30px var(--accent-cyan), 0 0 60px var(--lila-bright); }
+  100% { text-shadow: 0 0 20px var(--lila-bright), 0 0 40px var(--accent-pink); }
+}
+.menu-logo h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--lila-light);
+  margin-top: 8px;
+  line-height: 1.3;
+}
+.menu-logo h2 span { color: var(--accent-cyan); }
+
+.menu-nav { padding: 15px 0; }
+.menu-section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--accent-cyan);
+  padding: 12px 20px 4px;
+  opacity: 0.7;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  transition: all 0.25s;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+.menu-item:hover {
+  background: var(--glass-strong);
+  border-left-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding-left: 26px;
+}
+.menu-item .mi-icon { font-size: 16px; min-width: 20px; text-align: center; }
+
+#menuOverlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 998;
+  display: none;
+  backdrop-filter: blur(2px);
+}
+#menuOverlay.show { display: block; }
+
+/* ── MAIN CONTENT ── */
+#mainContent {
+  position: relative;
+  z-index: 10;
+  margin-left: 0;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 40px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(139,0,255,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 70%, rgba(0,240,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 30%, rgba(255,0,200,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 6px;
+  color: var(--accent-cyan);
+  margin-bottom: 18px;
+  animation: fadeInDown 1s ease both;
+}
+.hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 10px;
+  animation: fadeInDown 1s 0.2s ease both;
+}
+.hero-title .g1 { color: var(--lila-light); }
+.hero-title .g2 {
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 600px;
+  line-height: 1.7;
+  margin: 20px auto 40px;
+  animation: fadeInDown 1s 0.4s ease both;
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+.hero-badges {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeInDown 1s 0.6s ease both;
+}
+.badge {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+  border-radius: 30px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  color: var(--lila-pale);
+}
+.badge.cyan { border-color: rgba(0,240,255,0.4); color: var(--accent-cyan); }
+.badge.pink { border-color: rgba(255,0,200,0.4); color: var(--accent-pink); }
+
+/* HEX GRID DECORATION */
+.hex-grid {
+  position: absolute;
+  bottom: -40px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 6px;
+  opacity: 0.15;
+  pointer-events: none;
+}
+.hex { width: 40px; height: 46px; background: var(--lila-mid); clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); animation: hexPulse 3s ease-in-out infinite; }
+.hex:nth-child(2) { animation-delay: 0.5s; }
+.hex:nth-child(3) { animation-delay: 1s; }
+.hex:nth-child(4) { animation-delay: 1.5s; }
+@keyframes hexPulse { 0%,100%{opacity:0.3}50%{opacity:1} }
+
+@keyframes fadeInDown { from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none} }
+
+/* ── SECTION TITLES ── */
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--lila-pale);
+}
+.section-title span { color: var(--accent-cyan); }
+.section-subtitle {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 14px;
+  letter-spacing: 2px;
+  margin-bottom: 40px;
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* ── CARRUSEL SECTION ── */
+.carousel-section {
+  padding: 70px 20px;
+  position: relative;
+}
+.carousel-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lila-bright), var(--accent-cyan), var(--lila-bright), transparent);
+}
+
+.carousel-wrapper {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.carousel-track-outer {
+  overflow: hidden;
+  border-radius: 16px;
+}
+.carousel-track {
+  display: flex;
+  gap: 20px;
+  transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+  padding: 10px 4px;
+}
+
+/* ── PRODUCT CARD ── */
+.product-card {
+  flex: 0 0 calc(20% - 16px);
+  min-width: 200px;
+  background: rgba(30,0,60,0.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+  position: relative;
+}
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(191,127,255,0);
+  transition: box-shadow 0.3s;
+}
+.product-card:hover {
+  transform: translateY(-10px) scale(1.03);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 20px 50px rgba(139,0,255,0.4), 0 0 30px rgba(0,240,255,0.15);
+}
+.product-card:hover::after { box-shadow: inset 0 0 0 1px rgba(0,240,255,0.3); }
+
+.card-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+  position: relative;
+}
+.card-img-placeholder {
+  width: 100%;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  background: linear-gradient(135deg, rgba(61,0,112,0.8), rgba(20,0,50,0.9));
+  position: relative;
+  overflow: hidden;
+}
+.card-img-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(139,0,255,0.2), transparent 70%);
+  animation: cardGlow 3s ease-in-out infinite;
+}
+@keyframes cardGlow { 0%,100%{opacity:0.5}50%{opacity:1} }
+
+.card-badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: linear-gradient(135deg, var(--lila-bright), var(--accent-pink));
+  color: white;
+  font-size: 10px;
+  font-family: 'Orbitron', sans-serif;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.card-body { padding: 14px; }
+.card-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lila-pale);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+.card-desc {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  line-height: 1.4;
+  font-family: 'Exo 2', sans-serif;
+}
+.card-price {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+  text-shadow: 0 0 15px rgba(0,240,255,0.5);
+}
+.card-price span { font-size: 12px; color: var(--text-dim); text-decoration: line-through; }
+
+.btn-buy {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  background: linear-gradient(135deg, rgba(139,0,255,0.4), rgba(0,240,255,0.2));
+  border: 1px solid rgba(0,240,255,0.4);
+  color: var(--accent-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  text-align: center;
+}
+.btn-buy:hover {
+  background: linear-gradient(135deg, rgba(0,240,255,0.3), rgba(139,0,255,0.4));
+  box-shadow: 0 0 20px rgba(0,240,255,0.4);
+  transform: scale(1.02);
+  color: white;
+}
+
+/* Carousel nav */
+.carousel-nav {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+.c-nav {
+  width: 44px; height: 44px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--lila-light);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.3s;
+  backdrop-filter: blur(10px);
+}
+.c-nav:hover {
+  background: rgba(139,0,255,0.4);
+  box-shadow: 0 0 20px rgba(139,0,255,0.5);
+  color: white;
+}
+
+/* ── CATEGORY SECTIONS ── */
+.category-section {
+  padding: 70px 20px;
+  position: relative;
+  max-width: 1300px;
+  margin: 0 auto;
+  display: none;
+}
+.category-section.active { display: block; }
+
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.cat-icon { font-size: 40px; }
+.cat-header h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 900;
+  color: var(--lila-pale);
+}
+.cat-header h2 span { color: var(--accent-cyan); }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+/* ── NAV CATEGORIES BAR ── */
+.cat-bar {
+  position: relative;
+  z-index: 10;
+  padding: 0 20px 60px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.cat-bar-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--accent-cyan);
+  text-align: center;
+  margin-bottom: 24px;
+  opacity: 0.8;
+}
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.cat-btn {
+  background: rgba(30,0,60,0.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  backdrop-filter: blur(8px);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-main);
+  letter-spacing: 0.5px;
+}
+.cat-btn:hover, .cat-btn.active {
+  background: rgba(139,0,255,0.3);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0,240,255,0.2), 0 4px 20px rgba(139,0,255,0.3);
+  transform: translateY(-3px);
+}
+.cat-btn .cb-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+
+/* ── CONTACT SECTION ── */
+.contact-section {
+  padding: 80px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.contact-section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-pink), var(--lila-bright), var(--accent-cyan), transparent);
+}
+.contact-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  background: rgba(20,0,45,0.6);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 50px 40px;
+  backdrop-filter: blur(16px);
+  position: relative;
+  overflow: hidden;
+}
+.contact-inner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(139,0,255,0.15), transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.contact-inner::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,240,255,0.08), transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.form-row { margin-bottom: 20px; }
+.form-row label {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+.form-row input,
+.form-row textarea {
+  width: 100%;
+  background: rgba(30,0,60,0.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: var(--text-main);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s;
+  backdrop-filter: blur(4px);
+}
+.form-row input:focus,
+.form-row textarea:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px rgba(0,240,255,0.2);
+  background: rgba(40,0,80,0.6);
+}
+.form-row textarea { min-height: 100px; resize: vertical; }
+
+.btn-send {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--lila-bright), var(--accent-pink));
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-send::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+.btn-send:hover::before { left: 100%; }
+.btn-send:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(139,0,255,0.5), 0 5px 15px rgba(255,0,200,0.3);
+}
+
+/* ── FOOTER ── */
+.footer {
+  padding: 40px 20px;
+  text-align: center;
+  border-top: 1px solid var(--glass-border);
+  background: rgba(10,0,25,0.7);
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 10;
+}
+.footer-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--lila-light);
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+.footer-logo span { color: var(--accent-cyan); }
+.footer-text { color: var(--text-dim); font-size: 13px; }
+
+/* ── SCANLINES OVERLAY ── */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.04) 2px,
+    rgba(0,0,0,0.04) 4px
+  );
+}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--lila-deep); }
+::-webkit-scrollbar-thumb { background: var(--lila-mid); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--lila-bright); }
+
+/* ── WA FLOAT BTN ── */
+.wa-float {
+  position: fixed;
+  bottom: 30px; right: 30px;
+  background: var(--whatsapp);
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 4px 25px rgba(37,211,102,0.5);
+  cursor: pointer;
+  z-index: 200;
+  text-decoration: none;
+  animation: waPulse 2.5s ease-in-out infinite;
+  transition: transform 0.3s;
+}
+.wa-float:hover { transform: scale(1.15); }
+@keyframes waPulse {
+  0%,100% { box-shadow: 0 4px 25px rgba(37,211,102,0.5); }
+  50%      { box-shadow: 0 4px 45px rgba(37,211,102,0.8), 0 0 0 10px rgba(37,211,102,0.1); }
+}
+
+/* GLITCH LOGO EFFECT */
+@keyframes glitch {
+  0%,90%,100% { clip-path: none; transform: none; }
+  92% { clip-path: polygon(0 30%,100% 30%,100% 50%,0 50%); transform: translate(-3px,0); }
+  94% { clip-path: polygon(0 60%,100% 60%,100% 80%,0 80%); transform: translate(3px,0); }
+  96% { clip-path: none; transform: none; }
+}
+.glitch { animation: glitch 5s infinite; }
+
+/* Section line divider */
+.line-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lila-mid), transparent);
+  margin: 10px 0;
+}
+
+/* ── RESPONSIVE DESIGN ── */
+@media (max-width: 768px) {
+  .container { padding: 20px 10px; }
+  .hero { padding: 60px 20px 40px; }
+  .hero-title { font-size: clamp(1.8rem, 8vw, 4rem); }
+  .hero-sub { font-size: 16px; margin: 15px auto 30px; }
+  .hero-badges { gap: 10px; }
+  .badge { padding: 6px 14px; font-size: 11px; }
+  .products-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+  .card-title { font-size: 10px; }
+  .card-desc { font-size: 10px; }
+  .card-price { font-size: 16px; }
+  .btn-buy { font-size: 9px; padding: 8px 12px; }
+  .section-title { font-size: clamp(1.2rem, 4vw, 2rem); }
+  .logo { font-size: 20px; }
+  .btn-home { padding: 8px 16px; font-size: 14px; }
+  .footer-text { font-size: 12px; }
+  #menuToggle { top: 15px; left: 15px; padding: 8px 12px; font-size: 16px; }
+  .menu-item { font-size: 13px; padding: 10px 18px; }
+  .drone-container { width: 80px; height: 80px; }
+  .drone-body { width: 40px; height: 40px; margin: 20px auto; }
+  .drone-arm { width: 70px; height: 8px; left: -30px; }
+  .drone-arm:nth-child(2) { bottom: 20px; }
+  .drone-arm:nth-child(3) { right: -30px; }
+  .drone-arm:nth-child(4) { bottom: 20px; right: -30px; }
+  .rotor { width: 25px; height: 25px; top: -8px; }
+  .rotor-left { left: -18px; }
+  .rotor-right { right: -18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- STARS CANVAS -->
+<canvas id="starsCanvas"></canvas>
+<div class="particles" id="particles"></div>
+<div class="scanlines"></div>
+
+<!-- DRONE CENTER -->
+<div class="drone-container" id="droneContainer">
+  <div class="drone-body">
+    <div class="drone-arm">
+      <div class="rotor rotor-left"></div>
+    </div>
+    <div class="drone-arm">
+      <div class="rotor rotor-left"></div>
+    </div>
+    <div class="drone-arm">
+      <div class="rotor rotor-right"></div>
+    </div>
+    <div class="drone-arm">
+      <div class="rotor rotor-right"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDE MENU TOGGLE -->
+<button id="menuToggle" onclick="toggleMenu()">☰</button>
+
+<!-- OVERLAY -->
+<div id="menuOverlay" onclick="closeMenu()"></div>
+
+<!-- SIDE MENU -->
+<nav id="sideMenu">
+  <div class="menu-logo">
+    <span class="logo-icon">🤖</span>
+    <h2>TECNOWEB<br><span>GEMINIS</span></h2>
+    <div class="line-divider"></div>
+  </div>
+  <div class="menu-nav">
+    <div class="menu-section-title">NAVEGACIÓN</div>
+    <a class="menu-item" onclick="scrollTo('hero');closeMenu()"><span class="mi-icon">🏠</span> Inicio</a>
+    <a class="menu-item" onclick="scrollTo('bestsellers');closeMenu()"><span class="mi-icon">⭐</span> Más Vendidos</a>
+    <a class="menu-item" onclick="scrollTo('newproducts');closeMenu()"><span class="mi-icon">🆕</span> Novedades</a>
+    <a class="menu-item" onclick="scrollTo('categories');closeMenu()"><span class="mi-icon">📦</span> Categorías</a>
+    <a class="menu-item" onclick="scrollTo('contacto');closeMenu()"><span class="mi-icon">✉️</span> Contacto</a>
+    <div class="menu-section-title" style="margin-top:10px">CATEGORÍAS</div>
+    <a class="menu-item" onclick="location.href='streaming.html';closeMenu()"><span class="mi-icon">📺</span> Streaming</a>
+    <a class="menu-item" onclick="location.href='recargasjuegos.html';closeMenu()"><span class="mi-icon">🎮</span> Recargas Juegos</a>
+    <a class="menu-item" onclick="location.href='disenos.html';closeMenu()"><span class="mi-icon">🎨</span> Diseños</a>
+    <a class="menu-item" onclick="location.href='cursos.html';closeMenu()"><span class="mi-icon">📚</span> Cursos</a>
+    <a class="menu-item" onclick="location.href='combos.html';closeMenu()"><span class="mi-icon">🎁</span> Combos</a>
+    <a class="menu-item" onclick="location.href='programas.html';closeMenu()"><span class="mi-icon">💻</span> Programas</a>
+    <a class="menu-item" onclick="location.href='licencias.html';closeMenu()"><span class="mi-icon">🔑</span> Licencias</a>
+    <a class="menu-item" onclick="location.href='consolasjuegos.html';closeMenu()"><span class="mi-icon">🕹️</span> Juegos de Consolas</a>
+    <a class="menu-item" onclick="location.href='publicidad.html';closeMenu()"><span class="mi-icon">📢</span> Publicidad</a>
+    <a class="menu-item" onclick="location.href='peliculas.html';closeMenu()"><span class="mi-icon">🎬</span> Películas</a>
+    <a class="menu-item" onclick="location.href='libros.html';closeMenu()"><span class="mi-icon">📖</span> Libros</a>
+    <a class="menu-item" onclick="location.href='actas.html';closeMenu()"><span class="mi-icon">📄</span> Actas y Recetas</a>
+    <a class="menu-item" onclick="location.href='celulares.html';closeMenu()"><span class="mi-icon">📱</span> Celulares</a>
+    <a class="menu-item" onclick="location.href='recargas.html';closeMenu()"><span class="mi-icon">🔋</span> Recargas</a>
+    <a class="menu-item" onclick="location.href='musica.html';closeMenu()"><span class="mi-icon">🎵</span> Música</a>
+    <a class="menu-item" onclick="location.href='seguidores.html';closeMenu()"><span class="mi-icon">👥</span> Seguidores</a>
+    <a class="menu-item" onclick="location.href='plantillas.html';closeMenu()"><span class="mi-icon">🗂️</span> Plantillas</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div style="position:relative;z-index:2">
+      <p class="hero-eyebrow">⟨ TIENDA DE PRODUCTOS DIGITALES ⟩</p>
+      <h1 class="hero-title glitch">
+        <span class="g1">TECNOWEB</span><br>
+        <span class="g2">GEMINIS</span>
+      </h1>
+      <p class="hero-sub">El universo digital a tu alcance — Streaming, Juegos, Diseños, Cursos y mucho más. Tecnología del futuro, disponible hoy.</p>
+      <div class="hero-badges">
+        <span class="badge cyan">⚡ ENTREGA INMEDIATA</span>
+        <span class="badge">🔐 100% SEGURO</span>
+        <span class="badge pink">🚀 +500 PRODUCTOS</span>
+        <span class="badge">✨ SOPORTE 24/7</span>
+      </div>
+    </div>
+    <div class="hex-grid">
+      <div class="hex"></div><div class="hex"></div><div class="hex"></div><div class="hex"></div><div class="hex"></div>
+    </div>
+  </section>
+
+  <!-- CARRUSEL MÁS VENDIDOS -->
+  <section class="carousel-section" id="bestsellers">
+    <h2 class="section-title">🔥 <span>MÁS</span> VENDIDOS</h2>
+    <p class="section-subtitle">— LOS FAVORITOS DE NUESTROS CLIENTES —</p>
+    <div class="carousel-wrapper">
+      <div class="carousel-track-outer">
+        <div class="carousel-track" id="track1"></div>
+      </div>
+      <div class="carousel-nav">
+        <button class="c-nav" onclick="moveCarousel('track1',-1)">◀</button>
+        <button class="c-nav" onclick="moveCarousel('track1',1)">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARRUSEL NUEVOS -->
+  <section class="carousel-section" id="newproducts">
+    <h2 class="section-title">🆕 <span>NUEVOS</span> PRODUCTOS</h2>
+    <p class="section-subtitle">— RECIÉN LLEGADOS AL CATÁLOGO —</p>
+    <div class="carousel-wrapper">
+      <div class="carousel-track-outer">
+        <div class="carousel-track" id="track2"></div>
+      </div>
+      <div class="carousel-nav">
+        <button class="c-nav" onclick="moveCarousel('track2',-1)">◀</button>
+        <button class="c-nav" onclick="moveCarousel('track2',1)">▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORÍAS GRID -->
+  <section style="padding:60px 20px;position:relative;z-index:10" id="categories">
+    <h2 class="section-title">🗂️ <span>CATEGORÍAS</span></h2>
+    <p class="section-subtitle">— EXPLORA NUESTRO CATÁLOGO COMPLETO —</p>
+    <div class="cat-bar">
+      <div class="cat-grid">
+        <div class="cat-btn" onclick="location.href='streaming.html'"><span class="cb-icon">📺</span>Streaming</div>
+        <div class="cat-btn" onclick="location.href='recargasjuegos.html'"><span class="cb-icon">🎮</span>Recargas Juegos</div>
+        <div class="cat-btn" onclick="location.href='disenos.html'"><span class="cb-icon">🎨</span>Diseños</div>
+        <div class="cat-btn" onclick="location.href='cursos.html'"><span class="cb-icon">📚</span>Cursos</div>
+        <div class="cat-btn" onclick="location.href='combos.html'"><span class="cb-icon">🎁</span>Combos</div>
+        <div class="cat-btn" onclick="location.href='programas.html'"><span class="cb-icon">💻</span>Programas</div>
+        <div class="cat-btn" onclick="location.href='licencias.html'"><span class="cb-icon">🔑</span>Licencias</div>
+        <div class="cat-btn" onclick="location.href='consolasjuegos.html'"><span class="cb-icon">🕹️</span>Juegos Consolas</div>
+        <div class="cat-btn" onclick="location.href='publicidad.html'"><span class="cb-icon">📢</span>Publicidad</div>
+        <div class="cat-btn" onclick="location.href='peliculas.html'"><span class="cb-icon">🎬</span>Películas</div>
+        <div class="cat-btn" onclick="location.href='libros.html'"><span class="cb-icon">📖</span>Libros</div>
+        <div class="cat-btn" onclick="location.href='actas.html'"><span class="cb-icon">📄</span>Actas y Recetas</div>
+        <div class="cat-btn" onclick="location.href='celulares.html'"><span class="cb-icon">📱</span>Celulares</div>
+        <div class="cat-btn" onclick="location.href='recargas.html'"><span class="cb-icon">🔋</span>Recargas</div>
+        <div class="cat-btn" onclick="location.href='musica.html'"><span class="cb-icon">🎵</span>Música</div>
+        <div class="cat-btn" onclick="location.href='seguidores.html'"><span class="cb-icon">👥</span>Seguidores</div>
+        <div class="cat-btn" onclick="location.href='plantillas.html'"><span class="cb-icon">🗂️</span>Plantillas</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORY SECTIONS (shown on demand) -->
+  <div id="categoryDisplay" style="position:relative;z-index:10;max-width:1300px;margin:0 auto;padding:0 20px 60px;display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px">
+      <div id="catTitle" class="section-title" style="text-align:left;margin:0"></div>
+      <button onclick="closeCategory()" style="background:rgba(139,0,255,0.3);border:1px solid var(--glass-border);color:var(--lila-light);font-family:'Orbitron',sans-serif;font-size:11px;padding:8px 16px;border-radius:8px;cursor:pointer;letter-spacing:1px">✕ CERRAR</button>
+    </div>
+    <div class="products-grid" id="catProducts"></div>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contacto">
+    <h2 class="section-title">📡 <span>CONTÁCTANOS</span></h2>
+    <p class="section-subtitle">— ESTAMOS AQUÍ PARA AYUDARTE —</p>
+    <div class="contact-inner">
+      <div class="form-row">
+        <label>NOMBRE COMPLETO</label>
+        <input type="text" placeholder="Tu nombre aquí...">
+      </div>
+      <div class="form-row">
+        <label>CORREO ELECTRÓNICO</label>
+        <input type="email" placeholder="correo@ejemplo.com">
+      </div>
+      <div class="form-row">
+        <label>TELÉFONO / WHATSAPP</label>
+        <input type="tel" placeholder="+52 222 000 0000">
+      </div>
+      <div class="form-row">
+        <label>MENSAJE</label>
+        <textarea placeholder="¿En qué podemos ayudarte?"></textarea>
+      </div>
+      <a href="https://wa.me/522222174277?text=Hola%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20productos" target="_blank">
+        <button class="btn-send">📲 ENVIAR POR WHATSAPP</button>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-logo">TECNOWEB <span>GEMINIS</span></div>
+    <p class="footer-text">© 2025 TecnoWeb Géminis — Todos los derechos reservados</p>
+    <p class="footer-text" style="margin-top:8px;font-size:11px">📍 México &nbsp;|&nbsp; 📱 WhatsApp: 2222174277</p>
+  </footer>
+
+</div><!-- /mainContent -->
+
+<!-- WA FLOAT -->
+<a class="wa-float" href="https://wa.me/522222174277?text=Hola%20quiero%20m%C3%A1s%20informaci%C3%B3n%20acerca%20de%20este%20producto" target="_blank" title="WhatsApp">💬</a>
+
+<script>
+// ── STARS ANIMATION ──
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+const stars = [];
+const NUM_STARS = 200;
+
+function createStar() {
+  return {
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    size: Math.random() * 1.5 + 0.5,
+    opacity: Math.random() * 0.7 + 0.3,
+    twinkleSpeed: Math.random() * 0.03 + 0.01,
+    twinklePhase: Math.random() * Math.PI * 2
+  };
+}
+
+for (let i = 0; i < NUM_STARS; i++) stars.push(createStar());
+
+function drawStar(star) {
+  const twinkle = (Math.sin(star.twinklePhase) + 1) / 2;
+  const alpha = star.opacity * twinkle;
+  
+  ctx.beginPath();
+  ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+  ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+  ctx.fill();
+  
+  // Glow effect
+  ctx.beginPath();
+  ctx.arc(star.x, star.y, star.size * 2, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(200, 255, 255, ${alpha * 0.3})`;
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+}
+
+function animateStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(26, 0, 48, 0.02)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  stars.forEach(star => {
+    star.x += star.vx;
+    star.y += star.vy;
+    star.twinklePhase += star.twinkleSpeed;
+    
+    if (star.x < 0) star.x = canvas.width;
+    if (star.x > canvas.width) star.x = 0;
+    if (star.y < 0) star.y = canvas.height;
+    if (star.y > canvas.height) star.y = 0;
+    
+    drawStar(star);
+  });
+  
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+// ── DRONE FOLLOWS CURSOR ──
+const droneContainer = document.getElementById('droneContainer');
+let droneX = window.innerWidth / 2;
+let droneY = window.innerHeight / 2;
+let targetX = droneX;
+let targetY = droneY;
+
+document.addEventListener('mousemove', (e) => {
+  targetX = e.clientX;
+  targetY = e.clientY;
+});
+
+function animateDroneFollow() {
+  droneX += (targetX - droneX) * 0.08;
+  droneY += (targetY - droneY) * 0.08;
+  
+  droneContainer.style.left = droneX + 'px';
+  droneContainer.style.top = droneY + 'px';
+  
+  requestAnimationFrame(animateDroneFollow);
+}
+
+animateDroneFollow();
+
+// ── PARTICLES ──
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left: ${Math.random() * 100}%;
+    width: ${1 + Math.random() * 3}px;
+    height: ${1 + Math.random() * 3}px;
+    animation-duration: ${8 + Math.random() * 15}s;
+    animation-delay: ${Math.random() * 10}s;
+    background: ${Math.random() > 0.5 ? '#bf7fff' : '#00f0ff'};
+  `;
+  particlesEl.appendChild(p);
+}
+
+// ── MENU ──
+function toggleMenu() {
+  document.getElementById('sideMenu').classList.toggle('open');
+  document.getElementById('menuOverlay').classList.toggle('show');
+}
+function closeMenu() {
+  document.getElementById('sideMenu').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('show');
+}
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── PRODUCT DATA ──
+const WA = 'https://wa.me/52222174277?text=Hola%20quiero%20comprar%20este%20producto%3A%20';
+
+function waBuy(prod) {
+  window.location.href = WA + encodeURIComponent(prod);
+}
+
+function makeCard(p) {
+  return `
+    <div class="product-card">
+      <div class="card-img-placeholder">
+        ${p.emoji}
+        <span class="card-badge">${p.badge||'DIGITAL'}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-price">$${p.price} <span>$${Math.round(p.price*1.3)}</span></div>
+        <a class="btn-buy" onclick="waBuy('GitHub Copilot')">🛒 COMPRAR</a>
+      </div>
+    </div>`;
+}
+
+// ── BEST SELLERS (5) ──
+const bestsellers = [
+  {emoji:'📺',name:'Netflix Premium 1 Mes',desc:'4 pantallas · 4K Ultra HD',price:149,badge:'TOP 1'},
+  {emoji:'🎮',name:'Robux 800 Unidades',desc:'Roblox · Entrega inmediata',price:99,badge:'TOP 2'},
+  {emoji:'🎵',name:'Spotify Premium 3 Meses',desc:'Sin anuncios · Descarga',price:129,badge:'TOP 3'},
+  {emoji:'💻',name:'Office 365 Licencia',desc:'Word, Excel, PowerPoint',price:299,badge:'TOP 4'},
+  {emoji:'🎁',name:'Combo Gamer Ultimate',desc:'Steam $50 + Discord Nitro',price:349,badge:'TOP 5'},
+];
+
+// ── NEW PRODUCTS (5) ──
+const newproducts = [
+  {emoji:'🤖',name:'ChatGPT Plus 1 Mes',desc:'GPT-4 · Acceso prioritario',price:199,badge:'NUEVO'},
+  {emoji:'🎬',name:'Disney+ Premium',desc:'Paquete completo 6 meses',price:249,badge:'NUEVO'},
+  {emoji:'🔑',name:'Adobe Creative Cloud',desc:'Photoshop · Illustrator · +20',price:499,badge:'NUEVO'},
+  {emoji:'📱',name:'iCloud 200GB 3 Meses',desc:'Almacenamiento Apple seguro',price:89,badge:'NUEVO'},
+  {emoji:'🎧',name:'YouTube Premium 1 Mes',desc:'Sin anuncios · YouTube Music',price:79,badge:'NUEVO'},
+];
+
+const track1 = document.getElementById('track1');
+const track2 = document.getElementById('track2');
+bestsellers.forEach(p => track1.innerHTML += makeCard(p));
+newproducts.forEach(p => track2.innerHTML += makeCard(p));
+
+// ── CAROUSEL ──
+const carouselPos = {};
+function moveCarousel(id, dir) {
+  if (!carouselPos[id]) carouselPos[id] = 0;
+  const track = document.getElementById(id);
+  const cardW = 220;
+  const maxCards = track.children.length;
+  carouselPos[id] = Math.max(0, Math.min(carouselPos[id] + dir, maxCards - 4));
+  track.style.transform = `translateX(-${carouselPos[id] * cardW}px)`;
+}
+
+// ── CATEGORIES DATA ──
+const categoryData = {
+
+  recargasjuegos: {
+    icon:'🎮', name:'Recargas de Juegos',
+    products:[
+      {emoji:'🎮',name:'Robux 400 Roblox',desc:'Entrega inmediata · Código digital',price:59,badge:'HOT'},
+      {emoji:'🎮',name:'Robux 800 Roblox',desc:'Entrega inmediata · Más popular',price:99,badge:'TOP'},
+      {emoji:'🎮',name:'Robux 1700 Roblox',desc:'Pack intermedio · Mejor precio/cantidad',price:189,badge:''},
+      {emoji:'💎',name:'Gemas 500 Free Fire',desc:'Garena · Entrega en minutos',price:69,badge:'FF'},
+      {emoji:'💎',name:'Gemas 1000 Free Fire',desc:'Garena · Paquete popular',price:129,badge:'FF'},
+      {emoji:'⚡',name:'V-Bucks 1000 Fortnite',desc:'Epic Games · Código digital',price:149,badge:'EPIC'},
+      {emoji:'⚡',name:'V-Bucks 2800 Fortnite',desc:'Epic Games · Pack grande',price:329,badge:'EPIC'},
+      {emoji:'💰',name:'Monedas 1200 PUBG Mobile',desc:'Entrega inmediata',price:179,badge:'PUBG'},
+      {emoji:'🔵',name:'Diamantes 325 Mobile Legends',desc:'Moonton · Código digital',price:89,badge:'ML'},
+      {emoji:'🔵',name:'Diamantes 1000 Mobile Legends',desc:'Moonton · Paquete grande',price:249,badge:'ML'},
+      {emoji:'🃏',name:'Oro 3200 Clash Royale',desc:'Supercell · Gemas incluidas',price:79,badge:'CR'},
+      {emoji:'⚔️',name:'Tokens 500 Clash of Clans',desc:'Supercell · Recursos premium',price:69,badge:'COC'},
+      {emoji:'🎯',name:'Points 1600 Call of Duty',desc:'COD Mobile · Operadores · Skins',price:189,badge:'COD'},
+      {emoji:'🌟',name:'Genesis Crystals 328 Genshin',desc:'HoYoverse · Primogems',price:89,badge:'GI'},
+      {emoji:'🌟',name:'Genesis Crystals 1680 Genshin',desc:'HoYoverse · Paquete grande',price:389,badge:'GI'},
+      {emoji:'🏅',name:'Nintendo eShop $10 USD',desc:'Código para cualquier juego',price:199,badge:''},
+      {emoji:'🏅',name:'Nintendo eShop $20 USD',desc:'Código para cualquier juego',price:379,badge:''},
+      {emoji:'🟡',name:'Xbox Game Pass 1 Mes',desc:'100+ juegos · PC y Consola',price:149,badge:'XBOX'},
+      {emoji:'🔷',name:'PlayStation Plus 1 Mes',desc:'Juegos gratis + Multijugador',price:149,badge:'PS'},
+      {emoji:'💰',name:'Steam Wallet $10 USD',desc:'Código para Steam · Juegos PC',price:199,badge:'PC'},
+      {emoji:'💰',name:'Steam Wallet $20 USD',desc:'Código para Steam · Juegos PC',price:379,badge:'PC'},
+      {emoji:'🎮',name:'Puntos 1000 Microsoft',desc:'Xbox · Apps · Microsoft Store',price:159,badge:'MS'},
+    ]
+  },
+  disenos: {
+    icon:'🎨', name:'Diseños',
+    products:[
+      {emoji:'🎨',name:'Logo Profesional',desc:'Hasta 3 propuestas · Archivos AI/PNG',price:299,badge:'POPULAR'},
+      {emoji:'📱',name:'Pack Redes Sociales',desc:'10 diseños · Instagram · Facebook',price:199,badge:''},
+      {emoji:'🖼️',name:'Banner Web Premium',desc:'1200x628px · Editable · PSD',price:149,badge:''},
+      {emoji:'📄',name:'Flyer Promocional',desc:'Digital · Imprimible · A4/Letter',price:99,badge:'HOT'},
+      {emoji:'🃏',name:'Tarjeta de Presentación',desc:'Diseño ambos lados · Listo para impresión',price:149,badge:''},
+      {emoji:'📊',name:'Presentación PowerPoint',desc:'20 slides profesionales · Temática',price:249,badge:''},
+      {emoji:'🌐',name:'Portada YouTube',desc:'2560x1440px · Optimizada',price:99,badge:'YT'},
+      {emoji:'📸',name:'Story Instagram Animado',desc:'Pack 5 stories · Formato MP4',price:179,badge:'ANIM'},
+      {emoji:'🎭',name:'Identidad de Marca Completa',desc:'Logo + Colores + Tipografías',price:599,badge:'PRO'},
+      {emoji:'🛍️',name:'Etiqueta Producto',desc:'Diseño profesional · Imprimible',price:149,badge:''},
+      {emoji:'📋',name:'Menú Digital Restaurante',desc:'PDF interactivo · QR incluido',price:199,badge:''},
+      {emoji:'🎪',name:'Cartel/Poster Evento',desc:'A3 · Digital + Print · Alta resolución',price:179,badge:''},
+      {emoji:'🖥️',name:'Mockup Producto 3D',desc:'Presentación realista · 5 ángulos',price:299,badge:'3D'},
+      {emoji:'📰',name:'Infografía Profesional',desc:'Datos visuales · Lista para compartir',price:199,badge:''},
+      {emoji:'🎬',name:'Intro/Outro YouTube',desc:'Animación 10 seg · Logo incluido',price:349,badge:'VIDEO'},
+      {emoji:'🌟',name:'Pack Completo Marketing',desc:'Logo + Flyer + Banner + Redes',price:699,badge:'MEGA'},
+      {emoji:'💼',name:'Currículum Vitae Premium',desc:'Diseño moderno · Word + PDF',price:149,badge:''},
+      {emoji:'🎯',name:'Thumbnail YouTube',desc:'Click-bait optimizado · 1280x720',price:99,badge:''},
+      {emoji:'🖼️',name:'Wallpaper Personalizado',desc:'4K · Tema a elección · Digital',price:79,badge:''},
+      {emoji:'💡',name:'Diseño Publicación FB/IG',desc:'Pack 6 publicaciones · Cohesivas',price:249,badge:''},
+      {emoji:'📱',name:'Template WhatsApp Business',desc:'Catálogo visual · Lista de precios',price:149,badge:'WA'},
+      {emoji:'🔖',name:'Sello/Stamp Empresa',desc:'Diseño digital · SVG + PNG',price:99,badge:''},
+    ]
+  },
+  cursos: {
+    icon:'📚', name:'Cursos',
+    products:[
+      {emoji:'🐍',name:'Python desde Cero',desc:'80 horas · Certificado incluido',price:199,badge:'HOT'},
+      {emoji:'⚛️',name:'React.js Avanzado',desc:'60 horas · Proyectos reales',price:249,badge:''},
+      {emoji:'🎨',name:'Photoshop Completo',desc:'40 horas · Técnicas pro',price:179,badge:''},
+      {emoji:'📱',name:'Marketing Digital 2024',desc:'Estrategias · Redes Sociales · SEO',price:299,badge:'NUEVO'},
+      {emoji:'🤖',name:'Inteligencia Artificial',desc:'Prompt engineering · ChatGPT · IA',price:349,badge:'TRENDING'},
+      {emoji:'💰',name:'Finanzas Personales',desc:'Ahorro · Inversión · Libertad financiera',price:199,badge:''},
+      {emoji:'🎬',name:'Edición de Video Adobe Premiere',desc:'35 horas · Técnicas cinematográficas',price:229,badge:''},
+      {emoji:'🌐',name:'Desarrollo Web Full Stack',desc:'100 horas · HTML CSS JS Node',price:399,badge:'PRO'},
+      {emoji:'📊',name:'Excel Avanzado',desc:'Macros · Tablas dinámicas · Fórmulas',price:149,badge:''},
+      {emoji:'🔒',name:'Ciberseguridad Básica',desc:'Hacking ético · Protección datos',price:299,badge:''},
+      {emoji:'🎯',name:'SEO y Posicionamiento Web',desc:'Google · Tráfico orgánico · 2024',price:249,badge:''},
+      {emoji:'🎨',name:'Illustrator Vectorial',desc:'Logos · Iconos · Ilustración digital',price:179,badge:''},
+      {emoji:'📲',name:'TikTok para Negocios',desc:'Creación de contenido viral',price:149,badge:''},
+      {emoji:'🛒',name:'eCommerce y Dropshipping',desc:'Crear tienda online desde cero',price:349,badge:''},
+      {emoji:'💼',name:'Emprendimiento Digital',desc:'Idea → Negocio → Ingresos',price:299,badge:''},
+      {emoji:'🧠',name:'Productividad y Organización',desc:'GTD · Notion · Time management',price:149,badge:''},
+      {emoji:'🎵',name:'Producción Musical FL Studio',desc:'Beats · Mezcla · Mastering',price:229,badge:''},
+      {emoji:'📸',name:'Fotografía Profesional',desc:'Composición · Luz · Edición',price:199,badge:''},
+      {emoji:'🤝',name:'Ventas y Copywriting',desc:'Persuasión · Cierre de ventas',price:249,badge:''},
+      {emoji:'🌍',name:'Inglés Acelerado',desc:'Nivel A1 a B2 · Audio + Video',price:299,badge:''},
+      {emoji:'📱',name:'Desarrollo Apps Flutter',desc:'iOS + Android · 1 curso',price:349,badge:''},
+      {emoji:'🔥',name:'Pack 5 Cursos Premium',desc:'Los más vendidos en 1 paquete',price:799,badge:'MEGA'},
+    ]
+  },
+  combos: {
+    icon:'🎁', name:'Combos',
+    products:[
+      {emoji:'🌟',name:'Combo Gamer Pro',desc:'Steam $20 + Xbox 1 Mes + Robux 800',price:549,badge:'HOT'},
+      {emoji:'🎬',name:'Combo Entretenimiento',desc:'Netflix + Disney+ + Spotify 1 Mes',price:349,badge:'POPULAR'},
+      {emoji:'💻',name:'Combo Oficina',desc:'Office 365 + Adobe CC Básico',price:649,badge:'PRO'},
+      {emoji:'📱',name:'Combo Social Media',desc:'Canva Pro + Buffer + Hootsuite',price:299,badge:''},
+      {emoji:'🎓',name:'Combo Estudiante',desc:'Office 365 + Cursos Python + Excel',price:449,badge:'ESTUD'},
+      {emoji:'🚀',name:'Combo Emprendedor',desc:'Canva + Curso Marketing + Dominio',price:499,badge:'NEGOCIO'},
+      {emoji:'🎮',name:'Combo PlayStation',desc:'PS Plus + 2 Juegos PSN $15',price:399,badge:'PS'},
+      {emoji:'🟡',name:'Combo Xbox Ultimate',desc:'Game Pass + 2000 Puntos Xbox',price:349,badge:'XBOX'},
+      {emoji:'🎵',name:'Combo Música Premium',desc:'Spotify + Tidal + Apple Music 1 Mes',price:249,badge:''},
+      {emoji:'🛡️',name:'Combo Seguridad Digital',desc:'VPN 1 Año + Antivirus Premium',price:399,badge:''},
+      {emoji:'📸',name:'Combo Creador',desc:'Adobe CC + Curso Premiere + Lightroom',price:599,badge:'CREATOR'},
+      {emoji:'🤖',name:'Combo IA Premium',desc:'ChatGPT+ + Midjourney + Copilot',price:549,badge:'IA'},
+      {emoji:'📊',name:'Combo Business',desc:'Office 365 + Curso Excel + LinkedIn',price:499,badge:''},
+      {emoji:'🌐',name:'Combo Web Developer',desc:'Hosting + Dominio + Curso React',price:599,badge:'DEV'},
+      {emoji:'🎁',name:'Combo Familiar',desc:'Netflix + Spotify Familiar + Disney+',price:449,badge:'FAM'},
+      {emoji:'💎',name:'Combo VIP Todo Incluido',desc:'Netflix+Spotify+Office+Steam $20',price:799,badge:'VIP'},
+      {emoji:'🔥',name:'Combo Streamer',desc:'OBS Pro + Discord Nitro + Twitch Sub',price:349,badge:'STREAM'},
+      {emoji:'🎯',name:'Combo Marketing',desc:'Canva Pro + Curso SEO + Semrush',price:499,badge:''},
+      {emoji:'📱',name:'Combo Apps',desc:'5 aplicaciones premium a elección',price:299,badge:''},
+      {emoji:'🏆',name:'Combo Campeón',desc:'El paquete más completo disponible',price:999,badge:'MEGA'},
+      {emoji:'🌙',name:'Combo Noche de Viernes',desc:'Netflix + HBO + Pizza (descuento)',price:249,badge:'COOL'},
+      {emoji:'⚡',name:'Combo Productividad MAX',desc:'Notion + Evernote + LastPass 1 Año',price:349,badge:''},
+    ]
+  },
+  programas: {
+    icon:'💻', name:'Programas',
+    products:[
+      {emoji:'💻',name:'Microsoft Office 2021',desc:'Word · Excel · PowerPoint · Outlook',price:399,badge:'TOP'},
+      {emoji:'🎨',name:'Adobe Photoshop 2024',desc:'Edición foto profesional · Activado',price:499,badge:''},
+      {emoji:'🖋️',name:'Adobe Illustrator 2024',desc:'Diseño vectorial · Activado',price:499,badge:''},
+      {emoji:'🎬',name:'Adobe Premiere Pro 2024',desc:'Edición video profesional',price:499,badge:''},
+      {emoji:'⚡',name:'Adobe After Effects 2024',desc:'Motion graphics · VFX',price:499,badge:''},
+      {emoji:'📊',name:'AutoCAD 2024',desc:'Diseño arquitectónico y mecánico',price:599,badge:'PRO'},
+      {emoji:'🔧',name:'CorelDRAW 2024',desc:'Suite de diseño completa',price:449,badge:''},
+      {emoji:'🎵',name:'FL Studio 21 Producer',desc:'Producción musical completa',price:549,badge:''},
+      {emoji:'🏗️',name:'SketchUp Pro 2024',desc:'Modelado 3D arquitectura',price:499,badge:'3D'},
+      {emoji:'📸',name:'Lightroom Classic 2024',desc:'Edición y organización de fotos',price:299,badge:''},
+      {emoji:'🛡️',name:'Windows 11 Pro',desc:'Licencia digital activada',price:349,badge:'WIN'},
+      {emoji:'🔒',name:'Kaspersky Total Security',desc:'Antivirus premium 1 año 3 PCs',price:299,badge:''},
+      {emoji:'📹',name:'DaVinci Resolve Studio',desc:'Edición color y audio pro',price:399,badge:''},
+      {emoji:'🌐',name:'Wondershare Filmora 13',desc:'Edición video fácil y potente',price:299,badge:''},
+      {emoji:'🖥️',name:'Parallels Desktop 19',desc:'Windows en Mac · Activado',price:449,badge:'MAC'},
+      {emoji:'🗜️',name:'WinRAR + WinZip Pack',desc:'Compresión avanzada · Licencias',price:99,badge:''},
+      {emoji:'🔄',name:'AOMEI Backupper Pro',desc:'Backup y clonación de disco',price:199,badge:''},
+      {emoji:'🔑',name:'1Password 1 Año',desc:'Gestor de contraseñas premium',price:249,badge:''},
+      {emoji:'📡',name:'NordVPN 1 Año',desc:'VPN premium · 6 dispositivos',price:349,badge:'VPN'},
+      {emoji:'🖨️',name:'Adobe Acrobat Pro 2024',desc:'PDF editor avanzado completo',price:399,badge:'PDF'},
+      {emoji:'🎮',name:'Unity Pro 2024',desc:'Desarrollo de videojuegos',price:599,badge:'DEV'},
+      {emoji:'🔵',name:'Malwarebytes Premium',desc:'Protección malware · 1 año',price:199,badge:''},
+    ]
+  },
+  licencias: {
+    icon:'🔑', name:'Licencias',
+    products:[
+      {emoji:'🔑',name:'Windows 11 Pro OEM',desc:'Licencia digital permanente',price:299,badge:'TOP'},
+      {emoji:'🔑',name:'Windows 10 Pro',desc:'Licencia permanente · Oficial',price:199,badge:''},
+      {emoji:'🔑',name:'Office 365 Personal 1 Año',desc:'Apps completas + 1TB OneDrive',price:349,badge:''},
+      {emoji:'🔑',name:'Office 365 Family 1 Año',desc:'6 usuarios + 6TB OneDrive',price:499,badge:'FAM'},
+      {emoji:'🔑',name:'Office 2021 Hogar',desc:'Licencia permanente · 1 PC',price:399,badge:''},
+      {emoji:'🔑',name:'Adobe CC Completo 1 Mes',desc:'Todas las apps Adobe incluidas',price:399,badge:'ADOBE'},
+      {emoji:'🔑',name:'Canva Pro 1 Año',desc:'Diseño sin límites · Equipo',price:349,badge:'HOT'},
+      {emoji:'🔑',name:'Malwarebytes Premium 1 Año',desc:'Anti-malware · Multi-dispositivo',price:199,badge:''},
+      {emoji:'🔑',name:'Bitdefender Total 1 Año',desc:'Protección total 5 dispositivos',price:299,badge:''},
+      {emoji:'🔑',name:'NordVPN 2 Años',desc:'Mejor precio · 6 dispositivos',price:549,badge:'VPN'},
+      {emoji:'🔑',name:'ExpressVPN 1 Año',desc:'Alta velocidad · 5 dispositivos',price:499,badge:'VPN'},
+      {emoji:'🔑',name:'1Password Teams 1 Año',desc:'Gestión contraseñas empresarial',price:299,badge:''},
+      {emoji:'🔑',name:'LastPass Premium 1 Año',desc:'Contraseñas seguras · Sync',price:199,badge:''},
+      {emoji:'🔑',name:'Grammarly Premium 1 Año',desc:'Corrector inglés avanzado IA',price:299,badge:'IA'},
+      {emoji:'🔑',name:'Notion Plus 1 Año',desc:'Workspace completo · Sin límites',price:249,badge:''},
+      {emoji:'🔑',name:'Monday.com Basic 1 Año',desc:'Gestión proyectos profesional',price:399,badge:''},
+      {emoji:'🔑',name:'Figma Professional 1 Año',desc:'Diseño UI/UX · Colaborativo',price:399,badge:''},
+      {emoji:'🔑',name:'Zoom Pro 1 Año',desc:'Reuniones sin límite de tiempo',price:349,badge:''},
+      {emoji:'🔑',name:'Slack Pro 3 Meses',desc:'Historial · Apps · Videollamadas',price:299,badge:''},
+      {emoji:'🔑',name:'Dropbox Plus 1 Año',desc:'2TB almacenamiento en la nube',price:349,badge:''},
+      {emoji:'🔑',name:'iCloud 200GB 1 Año',desc:'Almacenamiento Apple · Compartido',price:199,badge:''},
+      {emoji:'🔑',name:'Google One 200GB 1 Año',desc:'Google Drive · Gmail · Fotos',price:179,badge:''},
+    ]
+  },
+  consolasjuegos: {
+    icon:'🕹️', name:'Juegos de Consolas',
+    products:[
+      {emoji:'🕹️',name:'GTA V Premium PS4/PS5',desc:'Código digital · Online incluido',price:299,badge:'HOT'},
+      {emoji:'🕹️',name:'FIFA 25 PS5',desc:'Código digital · Ultimate Team',price:499,badge:''},
+      {emoji:'🕹️',name:'Spider-Man 2 PS5',desc:'Exclusivo PlayStation · Digital',price:549,badge:'EXCL'},
+      {emoji:'🕹️',name:'Elden Ring PS4/Xbox',desc:'Código digital · DLC Shadow incluido',price:399,badge:'GOTY'},
+      {emoji:'🕹️',name:'God of War Ragnarök',desc:'PS4/PS5 · Código digital',price:449,badge:''},
+      {emoji:'🕹️',name:'The Last of Us Part I',desc:'PS5 · Remake completo · Digital',price:449,badge:''},
+      {emoji:'🕹️',name:'Hogwarts Legacy',desc:'PS4/PS5/Xbox · Magia sin límites',price:399,badge:''},
+      {emoji:'🕹️',name:'Resident Evil 4 Remake',desc:'PS4/PS5/Xbox · Terror y acción',price:399,badge:''},
+      {emoji:'🕹️',name:'Call of Duty MW3',desc:'PS4/PS5/Xbox · Multijugador',price:499,badge:'COD'},
+      {emoji:'🕹️',name:'Forza Horizon 5 Xbox',desc:'El mejor juego de autos',price:449,badge:'XBOX'},
+      {emoji:'🕹️',name:'Minecraft Bedrock Edition',desc:'PS4/Xbox/Switch · Digital',price:249,badge:''},
+      {emoji:'🕹️',name:'It Takes Two',desc:'PS4/PS5/Xbox · Co-op 2 jugadores',price:299,badge:'COOP'},
+      {emoji:'🕹️',name:'Returnal PS5',desc:'Roguelike de ciencia ficción',price:399,badge:'PS5'},
+      {emoji:'🕹️',name:'Cyberpunk 2077 + Phantom Liberty',desc:'PS5/Xbox · Edición completa',price:449,badge:''},
+      {emoji:'🕹️',name:'Sea of Thieves Xbox/PC',desc:'Aventura pirata multijugador',price:349,badge:''},
+      {emoji:'🕹️',name:'Nintendo Switch Online 1 Año',desc:'Multijugador · Juegos retro',price:249,badge:''},
+      {emoji:'🕹️',name:'Zelda: Tears of the Kingdom',desc:'Switch · Aventura épica digital',price:499,badge:''},
+      {emoji:'🕹️',name:'Mario Kart 8 Deluxe Switch',desc:'Pack carreras clásico completo',price:399,badge:''},
+      {emoji:'🕹️',name:'Diablo IV',desc:'PS4/PS5/Xbox · Temporada activa',price:399,badge:''},
+      {emoji:'🕹️',name:'Baldur\'s Gate 3',desc:'PS5/PC · RPG del año',price:449,badge:'GOTY'},
+      {emoji:'🕹️',name:'FIFA 25 Xbox',desc:'Código digital Ultimate Edition',price:499,badge:''},
+      {emoji:'🕹️',name:'Pack 2 Juegos PS5 a Elección',desc:'Elige tus 2 favoritos',price:799,badge:'PACK'},
+    ]
+  },
+  publicidad: {
+    icon:'📢', name:'Publicidad',
+    products:[
+      {emoji:'📢',name:'Gestión Facebook Ads 1 Mes',desc:'Campañas optimizadas · ROI máximo',price:699,badge:'PRO'},
+      {emoji:'📢',name:'Google Ads Setup',desc:'Campaña configurada + 1 semana gestión',price:499,badge:''},
+      {emoji:'📢',name:'Instagram Ads 15 días',desc:'Segmentación precisa · Creativos',price:399,badge:'IG'},
+      {emoji:'📢',name:'TikTok Ads Básico',desc:'1 campaña · 15 días · Creativos',price:349,badge:'TT'},
+      {emoji:'📊',name:'Análisis de Cuenta Publicitaria',desc:'Auditoría completa con recomendaciones',price:299,badge:''},
+      {emoji:'🎯',name:'Estrategia Publicidad Digital',desc:'Plan completo 3 meses · Canales mix',price:599,badge:''},
+      {emoji:'📱',name:'Pack Publicaciones Orgánicas',desc:'20 posts diseñados y programados',price:449,badge:'SOCIAL'},
+      {emoji:'🎬',name:'Video Ad Corto 30seg',desc:'Guion + Diseño + Animación',price:799,badge:'VIDEO'},
+      {emoji:'📧',name:'Email Marketing 5000 contactos',desc:'Diseño + Envío + Reporte',price:299,badge:'EMAIL'},
+      {emoji:'🔍',name:'SEO On-Page Completo',desc:'Optimización de 10 páginas web',price:499,badge:'SEO'},
+      {emoji:'🌐',name:'Google My Business Setup',desc:'Perfil optimizado + Fotos + Reseñas',price:249,badge:''},
+      {emoji:'📲',name:'WhatsApp Business Marketing',desc:'Catálogo + Mensajería automatizada',price:349,badge:'WA'},
+      {emoji:'💬',name:'Gestión Redes 1 Mes',desc:'FB + IG + TW · 3 posts/semana',price:799,badge:''},
+      {emoji:'🎨',name:'Pack Creativos Publicitarios',desc:'10 banners para anuncios',price:249,badge:''},
+      {emoji:'📊',name:'Reporte Analytics Mensual',desc:'Datos · KPIs · Recomendaciones',price:199,badge:''},
+      {emoji:'🔗',name:'Link Building 20 enlaces',desc:'SEO Off-Page · Dominios DA40+',price:499,badge:''},
+      {emoji:'🌟',name:'Influencer Marketing Micro',desc:'Contacto + Negociación + Reporte',price:599,badge:'INFL'},
+      {emoji:'📣',name:'Difusión Grupos WhatsApp',desc:'1000 grupos segmentados por región',price:299,badge:''},
+      {emoji:'🎯',name:'Retargeting Setup Facebook',desc:'Pixel + Audiencias personalizadas',price:399,badge:''},
+      {emoji:'🏆',name:'Pack Publicidad Completo',desc:'Redes + SEO + Email + Reportes',price:1499,badge:'MEGA'},
+      {emoji:'📱',name:'ASO App Store Optimization',desc:'Posicionamiento apps móviles',price:399,badge:''},
+      {emoji:'🎪',name:'Diseño Publicidad Impresa',desc:'Lonas · Flyers · Rollups',price:299,badge:''},
+    ]
+  },
+  peliculas: {
+    icon:'🎬', name:'Películas',
+    products:[
+      {emoji:'🎬',name:'Paquete 10 Películas 4K',desc:'Los mejores estrenos · Digital',price:149,badge:'HOT'},
+      {emoji:'🎬',name:'Pack Marvel Completo',desc:'30 películas MCU · 4K Digital',price:299,badge:'MARVEL'},
+      {emoji:'🎬',name:'Pack Star Wars Saga',desc:'12 películas + series · 4K',price:249,badge:'SW'},
+      {emoji:'🎬',name:'Top 20 Películas 2024',desc:'Los mayores estrenos del año',price:199,badge:'2024'},
+      {emoji:'🎬',name:'Colección DC Universe',desc:'20 películas DC · Digital HD',price:249,badge:'DC'},
+      {emoji:'🎬',name:'Pack Acción Premium',desc:'Mission Impossible · John Wick · +10',price:199,badge:''},
+      {emoji:'🎬',name:'Pack Terror Clásico',desc:'Halloween · Saw · A Nightmare',price:149,badge:'TERROR'},
+      {emoji:'🎬',name:'Pack Animación Pixar',desc:'20 películas Pixar completas',price:199,badge:'PIXAR'},
+      {emoji:'🎬',name:'Pack Studio Ghibli',desc:'Toda la filmografía Ghibli',price:199,badge:'GHIBLI'},
+      {emoji:'🎬',name:'Pack Comedia 15 Films',desc:'Las más vistas y divertidas',price:149,badge:''},
+      {emoji:'🎬',name:'Pack Romance Premium',desc:'15 películas románticas HD',price:149,badge:''},
+      {emoji:'🎬',name:'Pack Ciencia Ficción',desc:'Interstellar · Dune · Matrix +10',price:199,badge:'SCIFI'},
+      {emoji:'🎬',name:'Nolan Collection',desc:'10 películas de Christopher Nolan',price:179,badge:''},
+      {emoji:'🎬',name:'Pack Oscars 2024',desc:'15 nominadas y ganadoras',price:199,badge:''},
+      {emoji:'🎬',name:'Pack Anime Películas',desc:'Dragon Ball · Naruto · One Piece',price:149,badge:'ANIME'},
+      {emoji:'🎬',name:'Clásicos de Hollywood',desc:'50 películas épicas históricas',price:249,badge:''},
+      {emoji:'🎬',name:'Pack Thrillers Premium',desc:'Gone Girl · Seven · +10 títulos',price:149,badge:''},
+      {emoji:'🎬',name:'Pack Documentales',desc:'20 documentales premiados',price:149,badge:''},
+      {emoji:'🎬',name:'Pack Familia Completo',desc:'Disney Clásicos + Dreamworks',price:199,badge:''},
+      {emoji:'🎬',name:'Mega Pack 100 Películas',desc:'Todas las categorías · 4K HD',price:499,badge:'MEGA'},
+      {emoji:'🎬',name:'Pack Western Clásico',desc:'Clint Eastwood · Leone Trilogy',price:149,badge:''},
+      {emoji:'🎬',name:'Film Noir Collection',desc:'Misterio · 1940-1960 · Clásicos',price:99,badge:''},
+    ]
+  },
+  libros: {
+    icon:'📖', name:'Libros',
+    products:[
+      {emoji:'📖',name:'Pack 50 Libros Autoayuda',desc:'Los más vendidos · PDF/EPUB',price:149,badge:'HOT'},
+      {emoji:'📖',name:'Biblioteca Programación',desc:'Python · JS · Java · 30 libros',price:199,badge:'DEV'},
+      {emoji:'📖',name:'Pack Marketing Digital',desc:'20 libros estrategia y negocios',price:149,badge:''},
+      {emoji:'📖',name:'Colección Stephen King',desc:'30 novelas · PDF · Épica total',price:149,badge:''},
+      {emoji:'📖',name:'Pack Finanzas e Inversión',desc:'Rich Dad · Padre Rico + 15 libros',price:149,badge:''},
+      {emoji:'📖',name:'Libros Universitarios Medicina',desc:'Pack 25 libros medicina general',price:299,badge:'MED'},
+      {emoji:'📖',name:'Pack Desarrollo Personal',desc:'Hábitos Atómicos + Mindset +20',price:149,badge:''},
+      {emoji:'📖',name:'Colección Harry Potter',desc:'Los 7 libros + extras · EPUB',price:99,badge:''},
+      {emoji:'📖',name:'Pack Administración MBA',desc:'30 libros · Gestión empresarial',price:199,badge:'MBA'},
+      {emoji:'📖',name:'Biblioteca Psicología',desc:'25 libros clásicos y modernos',price:149,badge:''},
+      {emoji:'📖',name:'Pack Filosofía Completo',desc:'Platón a Nietzsche · 40 textos',price:149,badge:''},
+      {emoji:'📖',name:'Libros de Diseño Gráfico',desc:'15 libros teoría y práctica',price:149,badge:''},
+      {emoji:'📖',name:'Pack Novelas Fantasía',desc:'Tolkien · Martin · Sanderson',price:149,badge:''},
+      {emoji:'📖',name:'Colección Coelho Completa',desc:'El Alquimista + toda la obra',price:99,badge:''},
+      {emoji:'📖',name:'Pack Historia Universal',desc:'30 libros historia del mundo',price:149,badge:''},
+      {emoji:'📖',name:'Libros Gastronomía',desc:'Cocina internacional · 20 libros',price:99,badge:'FOOD'},
+      {emoji:'📖',name:'Pack Arquitectura y Diseño',desc:'15 libros conceptos y proyectos',price:179,badge:''},
+      {emoji:'📖',name:'Libros de Inglés',desc:'Gramática · Vocabulario · IELTS',price:129,badge:''},
+      {emoji:'📖',name:'Cuentos Infantiles Pack',desc:'50 cuentos ilustrados · PDF',price:99,badge:'KIDS'},
+      {emoji:'📖',name:'Mega Biblioteca 500+',desc:'Todas las categorías · Epub+PDF',price:399,badge:'MEGA'},
+      {emoji:'📖',name:'Novela Gráfica/Cómic Pack',desc:'Marvel · DC · Manga · 30 tomos',price:149,badge:'COMIC'},
+      {emoji:'📖',name:'Pack Ciencia y Tecnología',desc:'Hawking · Sagan · Tesla + 15 más',price:149,badge:''},
+    ]
+  },
+  actas: {
+    icon:'📄', name:'Actas y Recetas',
+    products:[
+      {emoji:'📄',name:'Acta de Nacimiento CDMX',desc:'Trámite exprés · Apostillado',price:299,badge:'HOT'},
+      {emoji:'📄',name:'Acta de Matrimonio',desc:'Certificada · Entrega digital y física',price:349,badge:''},
+      {emoji:'📄',name:'Acta de Defunción',desc:'Trámite oficial · Apostillado op.',price:299,badge:''},
+      {emoji:'📄',name:'Acta de Nacimiento Foránea',desc:'Cualquier estado de México',price:399,badge:''},
+      {emoji:'📄',name:'Curp Corrección/Actualización',desc:'Datos actualizados · Digital',price:149,badge:''},
+      {emoji:'📄',name:'RFC con Homoclave',desc:'SAT · Trámite digital · Llave',price:199,badge:'SAT'},
+      {emoji:'📄',name:'INE/IFE Asesoría de Trámite',desc:'Guía completa paso a paso',price:99,badge:''},
+      {emoji:'📄',name:'Pasaporte México Asesoría',desc:'Citas · Documentos · Proceso',price:149,badge:''},
+      {emoji:'📄',name:'Carta de No Antecedentes',desc:'Trámite y seguimiento completo',price:199,badge:''},
+      {emoji:'📄',name:'Constancia de Situación Fiscal',desc:'SAT · Digital · Inmediata',price:99,badge:'SAT'},
+      {emoji:'🍽️',name:'Recetario Mexicano Digital',desc:'100 recetas auténticas · PDF',price:99,badge:''},
+      {emoji:'🍽️',name:'Recetas Repostería Premium',desc:'50 pasteles y postres · PDF',price:79,badge:'DULCE'},
+      {emoji:'🍽️',name:'Recetario Saludable 2024',desc:'Keto · Vegano · Mediterráneo',price:99,badge:''},
+      {emoji:'🍽️',name:'Recetas de Tamales y Atoles',desc:'Tradicionales mexicanos · 30 recetas',price:69,badge:''},
+      {emoji:'🍽️',name:'Salsas y Chiles Mexicanos',desc:'50 salsas auténticas · PDF',price:69,badge:''},
+      {emoji:'📋',name:'Contrato de Arrendamiento',desc:'Plantilla legal Word · Editable',price:149,badge:'LEGAL'},
+      {emoji:'📋',name:'Contrato de Compraventa',desc:'Bienes · Vehículos · Inmuebles',price:149,badge:'LEGAL'},
+      {emoji:'📋',name:'Carta Poder Simple',desc:'Plantilla notarial · Word editable',price:99,badge:''},
+      {emoji:'📋',name:'Acuse IMSS Afiliación',desc:'Asesoría trámite completo',price:149,badge:''},
+      {emoji:'📋',name:'Contrato Laboral Básico',desc:'Plantilla RH lista para usar',price:99,badge:''},
+      {emoji:'🍽️',name:'Recetas Panadería Artesanal',desc:'Pan dulce · Bolillos · 40 recetas',price:79,badge:'PAN'},
+      {emoji:'📋',name:'Pack 10 Documentos Legales',desc:'Los más solicitados en pack',price:399,badge:'PACK'},
+    ]
+  },
+  celulares: {
+    icon:'📱', name:'Celulares',
+    products:[
+      {emoji:'📱',name:'iPhone 15 Pro Max 256GB',desc:'Titanio · Nuevo de caja · Factura',price:21999,badge:'APPLE'},
+      {emoji:'📱',name:'iPhone 15 128GB',desc:'Negro · Garantía 1 año · Sellado',price:14999,badge:'APPLE'},
+      {emoji:'📱',name:'Samsung S24 Ultra 256GB',desc:'Galaxy AI · Snapdragon · Negro',price:18999,badge:'SAMSUNG'},
+      {emoji:'📱',name:'Samsung A55 5G 128GB',desc:'Snapdragon · 50MP cámara · 5G',price:7999,badge:''},
+      {emoji:'📱',name:'Xiaomi 14 Pro',desc:'Leica Camera · Snapdragon 8 Gen 3',price:14999,badge:'XIAOMI'},
+      {emoji:'📱',name:'Redmi Note 13 Pro 256GB',desc:'200MP · AMOLED · Carga 67W',price:4999,badge:''},
+      {emoji:'📱',name:'Motorola Edge 50 Pro',desc:'Snapdragon · 144Hz · 5G',price:7999,badge:'MOTO'},
+      {emoji:'📱',name:'Motorola Moto G84',desc:'Dolby Atmos · 50MP · 5G',price:4499,badge:''},
+      {emoji:'📱',name:'POCO X6 Pro 256GB',desc:'Gaming · Dimensity 8300 · 67W',price:5999,badge:'GAMING'},
+      {emoji:'📱',name:'OnePlus 12 256GB',desc:'Hasselblad · Snapdragon 8 Gen 3',price:15999,badge:''},
+      {emoji:'📱',name:'Google Pixel 8 Pro',desc:'IA avanzada · Tensor G3',price:16999,badge:'GOOGLE'},
+      {emoji:'📱',name:'iPhone 14 128GB Reacondicionado',desc:'Grado A · Batería nueva · Sellado',price:10999,badge:'REAC'},
+      {emoji:'📱',name:'Samsung A35 5G 128GB',desc:'5G · 50MP · AMOLED Bright',price:5999,badge:''},
+      {emoji:'📱',name:'Tecno Spark 20 Pro',desc:'Helio G99 · 256GB · AMOLED',price:3499,badge:'BUDGET'},
+      {emoji:'📱',name:'Realme 12 Pro+ 5G',desc:'Periscope zoom · 200MP',price:7499,badge:''},
+      {emoji:'📱',name:'iPhone 15 Plus 256GB',desc:'Dynamic Island · Cámara 48MP',price:17999,badge:''},
+      {emoji:'📱',name:'Samsung S23 FE 128GB',desc:'Snapdragon · Fan Edition',price:8999,badge:''},
+      {emoji:'📱',name:'Xiaomi Redmi 13 128GB',desc:'Helio G91 · 50MP · NFC',price:2999,badge:'HOT'},
+      {emoji:'📱',name:'OPPO Reno 11 5G',desc:'Dimensity 7050 · 64MP',price:6499,badge:''},
+      {emoji:'📱',name:'Asus ROG Phone 8 Pro',desc:'Gaming Extremo · 165Hz · 5G',price:19999,badge:'GAMING'},
+      {emoji:'📱',name:'Samsung Z Flip 5 256GB',desc:'Plegable · Compact · 5G',price:16999,badge:'FLIP'},
+      {emoji:'📱',name:'iPhone 13 128GB Reacondicionado',desc:'Grado A+ · Batería 100% · Caja',price:8999,badge:'REAC'},
+    ]
+  },
+  recargas: {
+    icon:'🔋', name:'Recargas',
+    products:[
+      {emoji:'🔋',name:'Recarga Telcel $50',desc:'Vigencia 7 días · Llamadas + SMS',price:52,badge:''},
+      {emoji:'🔋',name:'Recarga Telcel $100',desc:'Vigencia 15 días · 1GB datos',price:103,badge:'HOT'},
+      {emoji:'🔋',name:'Recarga Telcel $200',desc:'Vigencia 30 días · 3GB datos',price:203,badge:''},
+      {emoji:'🔋',name:'Recarga Movistar $50',desc:'Vigencia 7 días · Llamadas ilimitadas',price:52,badge:''},
+      {emoji:'🔋',name:'Recarga Movistar $100',desc:'Vigencia 15 días · Redes ilimitadas',price:103,badge:''},
+      {emoji:'🔋',name:'Recarga AT&T $100',desc:'1GB + Llamadas + SMS 15 días',price:103,badge:''},
+      {emoji:'🔋',name:'Recarga AT&T $200',desc:'5GB + Todo ilimitado 30 días',price:203,badge:''},
+      {emoji:'🔋',name:'Paquete Telcel Amigo $299',desc:'20GB + Redes ilimitadas 30 días',price:305,badge:'MEGA'},
+      {emoji:'🔋',name:'Pack Netflix + Telcel $150',desc:'Datos + Netflix básico incluido',price:155,badge:'COMBO'},
+      {emoji:'🔋',name:'Recarga Unefon $100',desc:'Telcel · 1GB + Llamadas 15 días',price:103,badge:''},
+      {emoji:'🔋',name:'Recarga Virgin Mobile $100',desc:'Datos + Llamadas 15 días',price:103,badge:''},
+      {emoji:'🔋',name:'Plan Telcel Prepago 15GB',desc:'30 días · Redes sociales free',price:205,badge:''},
+      {emoji:'🔋',name:'Recarga $500 Saldo Universal',desc:'Cualquier operador nacional',price:505,badge:'UNIV'},
+      {emoji:'🔋',name:'eSIM Internacional 10GB',desc:'Válida en +50 países · 30 días',price:349,badge:'VIAJE'},
+      {emoji:'🔋',name:'eSIM USA 5GB',desc:'T-Mobile USA · 15 días',price:199,badge:'USA'},
+      {emoji:'🔋',name:'Recarga Dish $100',desc:'Datos móviles · 15 días vigencia',price:103,badge:''},
+      {emoji:'🔋',name:'Paquete FaceTime Telcel',desc:'Videollamadas internacionales 1 mes',price:149,badge:''},
+      {emoji:'🔋',name:'Recarga Movistar $300',desc:'Ilimitado total 30 días',price:303,badge:''},
+      {emoji:'🔋',name:'Datos 10GB Telcel',desc:'Sin vigencia hasta agotar',price:179,badge:''},
+      {emoji:'🔋',name:'Pack 3 Recargas $100 Telcel',desc:'3 recargas para días distintos',price:295,badge:'PACK'},
+      {emoji:'🔋',name:'Recarga Internacional WhatsApp',desc:'Minutos internacionales + WA',price:149,badge:'INT'},
+      {emoji:'🔋',name:'Plan Familia Telcel 4 Líneas',desc:'20GB cada línea + redes ilimitadas',price:799,badge:'FAM'},
+    ]
+  },
+  musica: {
+    icon:'🎵', name:'Música',
+    products:[
+      {emoji:'🎵',name:'Spotify Premium 1 Mes',desc:'Sin anuncios · Descarga offline',price:79,badge:'HOT'},
+      {emoji:'🎵',name:'Spotify Premium 3 Meses',desc:'Ahorra vs mensual · Descarga',price:199,badge:''},
+      {emoji:'🎵',name:'Apple Music 1 Mes',desc:'90M canciones · Spatial Audio',price:69,badge:''},
+      {emoji:'🎵',name:'Apple Music 3 Meses',desc:'Dolby Atmos · Lyrics en tiempo real',price:179,badge:''},
+      {emoji:'🎵',name:'Tidal HiFi 1 Mes',desc:'Audio sin pérdidas · Videos MV',price:99,badge:'HIFI'},
+      {emoji:'🎵',name:'YouTube Music Premium 1 Mes',desc:'Sin anuncios · Letras · Offline',price:79,badge:''},
+      {emoji:'🎵',name:'Deezer Premium 3 Meses',desc:'90M canciones · Flow personalizado',price:159,badge:''},
+      {emoji:'🎵',name:'Amazon Music Unlimited 1 Mes',desc:'100M canciones · HD Audio',price:79,badge:''},
+      {emoji:'🎵',name:'Beatport Pro 1 Mes',desc:'Música electrónica · DJ sets',price:149,badge:'DJ'},
+      {emoji:'🎵',name:'SoundCloud Go+ 1 Mes',desc:'Underground · Artistas indie',price:99,badge:'INDIE'},
+      {emoji:'🎸',name:'Guitar Pro 8 Licencia',desc:'Tablatura y partitura profesional',price:299,badge:''},
+      {emoji:'🎹',name:'GarageBand Tutoriales Pack',desc:'20 cursos · Producción Mac/iOS',price:149,badge:''},
+      {emoji:'🎧',name:'FL Studio 20 Fruity',desc:'DAW producción musical básica',price:399,badge:'DAW'},
+      {emoji:'🎹',name:'Ableton Live 11 Suite',desc:'DAW profesional · Licencia',price:599,badge:'PRO'},
+      {emoji:'🎤',name:'Pack Samples HipHop 2024',desc:'2000 samples loops y kits',price:149,badge:''},
+      {emoji:'🥁',name:'Pack Drums & Percussion Kit',desc:'500 samples hi-res · WAV',price:99,badge:''},
+      {emoji:'🎵',name:'Landr Mastering 1 Mes',desc:'Masterización IA profesional',price:199,badge:'IA'},
+      {emoji:'🎶',name:'Splice Sounds 1 Mes',desc:'+ 4M samples · royalty free',price:149,badge:''},
+      {emoji:'🎸',name:'Pack Loops Reggaeton Latino',desc:'1000 loops urbanos · WAV',price:99,badge:'LATIN'},
+      {emoji:'🎵',name:'Spotify Duo Premium 1 Mes',desc:'2 cuentas premium separadas',price:119,badge:'DUO'},
+      {emoji:'🎵',name:'Spotify Familiar 1 Mes',desc:'6 cuentas · Familia en 1 dirección',price:129,badge:'FAM'},
+      {emoji:'🎵',name:'Combo Spotify + YouTube Music',desc:'Los 2 servicios 1 mes',price:139,badge:'COMBO'},
+    ]
+  },
+  seguidores: {
+    icon:'👥', name:'Seguidores',
+    products:[
+      {emoji:'👥',name:'500 Seguidores Instagram',desc:'Reales · Entrega gradual · Permanentes',price:79,badge:''},
+      {emoji:'👥',name:'1000 Seguidores Instagram',desc:'Perfil activo · Alta retención',price:129,badge:'HOT'},
+      {emoji:'👥',name:'5000 Seguidores Instagram',desc:'Paquete grande · 30 días entrega',price:449,badge:''},
+      {emoji:'❤️',name:'1000 Likes Instagram',desc:'Post a elección · Entrega rápida',price:69,badge:''},
+      {emoji:'👁️',name:'5000 Vistas Reels Instagram',desc:'Boost de alcance orgánico',price:79,badge:''},
+      {emoji:'👥',name:'1000 Seguidores TikTok',desc:'Cuenta real · Entrega 3-7 días',price:99,badge:'TT'},
+      {emoji:'❤️',name:'1000 Likes TikTok',desc:'Video a elección · Rápido',price:69,badge:'TT'},
+      {emoji:'👁️',name:'10000 Vistas TikTok',desc:'Boost algoritmo · Rápido',price:59,badge:'TT'},
+      {emoji:'👥',name:'1000 Suscriptores YouTube',desc:'Alta retención · Reales graduales',price:299,badge:'YT'},
+      {emoji:'👁️',name:'10000 Vistas YouTube',desc:'Retención 50%+ · Orgánico',price:149,badge:'YT'},
+      {emoji:'👥',name:'500 Seguidores Twitter/X',desc:'Reales · Entrega 7 días',price:79,badge:''},
+      {emoji:'❤️',name:'500 Likes Twitter/X',desc:'Tweets a elección',price:59,badge:''},
+      {emoji:'👥',name:'1000 Seguidores Facebook',desc:'Perfil o Fanpage · Graduales',price:99,badge:'FB'},
+      {emoji:'👍',name:'500 Likes Fanpage Facebook',desc:'Post o página a elección',price:59,badge:'FB'},
+      {emoji:'👥',name:'500 Seguidores Spotify',desc:'Artista o Playlist · Reales',price:79,badge:''},
+      {emoji:'▶️',name:'1000 Reproducciones Spotify',desc:'Canción a elección · Royalties',price:59,badge:''},
+      {emoji:'👥',name:'500 Seguidores LinkedIn',desc:'Perfil profesional · Graduales',price:149,badge:''},
+      {emoji:'👍',name:'Reacciones LinkedIn 200',desc:'Post profesional · Mix de reacciones',price:79,badge:''},
+      {emoji:'🌟',name:'Pack Redes Sociales Combo',desc:'IG+TT+FB 1000 seguidores cada uno',price:349,badge:'COMBO'},
+      {emoji:'🚀',name:'Crecimiento Orgánico 1 Mes',desc:'Estrategia real sin comprar seguidores',price:599,badge:'PRO'},
+      {emoji:'👁️',name:'50000 Vistas Instagram Stories',desc:'Boost masivo de historias',price:149,badge:''},
+      {emoji:'💬',name:'100 Comentarios Instagram',desc:'Comentarios positivos variados',price:149,badge:''},
+    ]
+  },
+  plantillas: {
+    icon:'🗂️', name:'Plantillas',
+    products:[
+      {emoji:'🗂️',name:'Pack 50 Templates Instagram',desc:'Canva · Editable · Historias + Posts',price:149,badge:'HOT'},
+      {emoji:'🗂️',name:'Pack 20 Presentaciones PowerPoint',desc:'Profesionales · Temas variados',price:199,badge:''},
+      {emoji:'🗂️',name:'Pack CV/Currículum 10 Diseños',desc:'Word + PDF · Modernos · ATS ready',price:99,badge:''},
+      {emoji:'🗂️',name:'Pack Flyers Canva 30 Diseños',desc:'Negocios · Eventos · Promociones',price:149,badge:''},
+      {emoji:'🗂️',name:'Pack Stories Instagram 100',desc:'Animadas · Canva · Editable total',price:199,badge:'ANIM'},
+      {emoji:'🗂️',name:'Pack TikTok Templates 20',desc:'CapCut · Transiciones · Efectos',price:149,badge:'TT'},
+      {emoji:'🗂️',name:'Pack Menús Restaurante 10',desc:'Canva + Photoshop · Editables',price:199,badge:''},
+      {emoji:'🗂️',name:'Pack Logos Editables 50',desc:'Illustrator + Canva · Vectoriales',price:249,badge:''},
+      {emoji:'🗂️',name:'Pack Invitaciones Boda 10',desc:'Canva · Digital + Imprimible',price:99,badge:''},
+      {emoji:'🗂️',name:'Pack Facturas y Recibos Excel',desc:'10 formatos automáticos · Fórmulas',price:99,badge:''},
+      {emoji:'🗂️',name:'Pack Contratos Word 15',desc:'Laborales · Servicios · Renta',price:149,badge:'LEGAL'},
+      {emoji:'🗂️',name:'Pack Thumbnails YouTube 30',desc:'PSD + Canva · Alta conversión',price:149,badge:'YT'},
+      {emoji:'🗂️',name:'Pack Banners Web HTML5',desc:'Animados · 10 tamaños estándar',price:199,badge:'WEB'},
+      {emoji:'🗂️',name:'Pack Cartas de Menú Digital',desc:'QR + PDF · 5 diseños gourmet',price:149,badge:''},
+      {emoji:'🗂️',name:'Pack Email Marketing Figma',desc:'20 plantillas newsletter · Responsive',price:199,badge:''},
+      {emoji:'🗂️',name:'Pack UI Kit Mobile App',desc:'Figma · 100+ componentes',price:299,badge:'UI'},
+      {emoji:'🗂️',name:'Pack Propuestas Comerciales',desc:'Word · 5 formatos profesionales',price:149,badge:''},
+      {emoji:'🗂️',name:'Pack Planillas Excel Negocios',desc:'Finanzas · Control · KPIs · 15 arch',price:199,badge:''},
+      {emoji:'🗂️',name:'Pack Mockups Dispositivos',desc:'iPhone · MacBook · Android · PSD',price:149,badge:'MOCK'},
+      {emoji:'🗂️',name:'Pack Iconos Vectoriales 500',desc:'SVG + PNG · UI · Web · Apps',price:99,badge:''},
+      {emoji:'🗂️',name:'Pack Fondos/Backgrounds 200',desc:'4K · PNG transparentes · Temáticos',price:79,badge:''},
+      {emoji:'🗂️',name:'Mega Pack Diseño Completo',desc:'Todos los packs anteriores',price:999,badge:'MEGA'},
+    ]
+  }
+};
+
+function showCategory(catId) {
+  const data = categoryData[catId];
+  if (!data) return;
+  const display = document.getElementById('categoryDisplay');
+  const catTitle = document.getElementById('catTitle');
+  const catProducts = document.getElementById('catProducts');
+  catTitle.innerHTML = `${data.icon} <span>${data.name.toUpperCase()}</span>`;
+  catProducts.innerHTML = data.products.map(makeCard).join('');
+  display.style.display = 'block';
+  setTimeout(() => display.scrollIntoView({ behavior: 'smooth' }), 100);
+  // Update active cat btn
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+}
+
+function closeCategory() {
+  document.getElementById('categoryDisplay').style.display = 'none';
+}
+</script>
+</body>
+</html>
